@@ -486,7 +486,7 @@ void vAppMsg_sendEncoderData(void){
 	tServerCmdPtr->u8DataLength = sizeof(float) * 2;
 	
 	*(float *)(tServerCmdPtr->u8InDataPtr + 0x00) = 
-		tEncoderFilter.f32Position;
+		tEncoderFilter.f32Position * 65535.0f;
 	*(float *)(tServerCmdPtr->u8InDataPtr + 0x04) = 
 		tEncoderParam.f32EncoderRPM;
 	

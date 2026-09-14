@@ -13,13 +13,13 @@ LR_IROM1 0x08000000 0x00020000  {    ; load region size_region
 	*(.bss.NoInit)
   }
   
-  RW_IRAMCODE 0x20000120 0x00000400 { ; Control loop ISR
+  RW_IRAMCODE 0x20000120 0x00000440 { ; Control loop ISR
 	; app_controlloop.o
 	*(ctrl_isr)
 	*(ctrl_var)
   }
   
-  RW_IRAM1 0x20000520 0x000FAE0  {  ; RW data
+  RW_IRAM1 0x20000560 0x000FAA0  {  ; RW data
    .ANY (+RW +ZI)
   }
 }

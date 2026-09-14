@@ -35,7 +35,7 @@ typedef struct{
 	uint32_t u32EncoderCPR;
 	float	 f32GearRatio;
 	
-	uint16_t u16CurrentEncCount;
+	float f32CurrentEncCount;
 	float f32EncoderRPM;
 }tEncoderVar;
 

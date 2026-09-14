@@ -36,27 +36,27 @@ void __attribute__((section("ctrl_isr"))) TIM2_IRQHandler(void){
 	}
 	
 	// Get the current encoder position
-	tEncoderParam.u16CurrentEncCount = GET_ENC_CNT;
+	tEncoderParam.f32CurrentEncCount = (float)GET_ENC_CNT / 65535.0f;
 
 	// Prediction step, predict the encoder position by velocity
 	tEncoderFilter.f32Position += tEncoderFilter.f32Velocity * MAIN_LOOP_DT;
 	// roll over and roll under handling
 	// Because our TIM encoder counter count from 0 to 63365 and back to 0
-	if(tEncoderFilter.f32Position >= 65536.0f)
-		tEncoderFilter.f32Position -= 65536.0f;
+	if(tEncoderFilter.f32Position >= 1.0f)
+		tEncoderFilter.f32Position -= 1.0f;
 	if(tEncoderFilter.f32Position < 0.0f)
-		tEncoderFilter.f32Position += 65536.0f;
+		tEncoderFilter.f32Position += 1.0f;
 	
 	// Error comparator, compare the predicted position with the actual position
 		tEncoderFilter.f32PositionDiff = 
-				(float)tEncoderParam.u16CurrentEncCount - 
+				tEncoderParam.f32CurrentEncCount - 
 				tEncoderFilter.f32Position;
 
 	// Handling the encoder diff roll over
-	if(tEncoderFilter.f32PositionDiff >= 32768.0f)// rotation backward from 0 back to 65535 
-		tEncoderFilter.f32PositionDiff -= 65536.0f;
-	if(tEncoderFilter.f32PositionDiff <= -32768.0f)// rotation forward from 65535 to 0
-		tEncoderFilter.f32PositionDiff += 65536.0f;
+	if(tEncoderFilter.f32PositionDiff >= 0.5f)// rotation backward from 0 back to 65535 
+		tEncoderFilter.f32PositionDiff -= 1.0f;
+	if(tEncoderFilter.f32PositionDiff <= -0.5f)// rotation forward from 65535 to 0
+		tEncoderFilter.f32PositionDiff += 1.0f;
 	
 	// Update step, update the final encoder position value as well as velocity
 	tEncoderFilter.f32Position += 
@@ -69,8 +69,15 @@ void __attribute__((section("ctrl_isr"))) TIM2_IRQHandler(void){
 	
 	// Convert the encoder count/s (CPS) to RPM
 	tEncoderParam.f32EncoderRPM = 
-		(tEncoderFilter.f32Velocity * 60.0f) /
+		(tEncoderFilter.f32Velocity * 60.0f * 65535.0f) /
 		(float)tEncoderParam.u32EncoderCPR;
+	
+	// Crude way to eliminates the steady state error
+	if(
+		(tEncoderParam.f32EncoderRPM > -4.0f) &&
+		(tEncoderParam.f32EncoderRPM < 4.0f)
+	)
+		tEncoderParam.f32EncoderRPM = 0.0f;
 	
 	// Add the deadband to input command
 	if(
